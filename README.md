@@ -9,9 +9,6 @@
 
 Starseal lets an [OpenZeppelin smart account](https://docs.openzeppelin.com/stellar-contracts/accounts/smart-account) on Stellar require an **ML-DSA** signature ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), the NIST post-quantum signature standard. Verification runs on-chain through the ML-DSA host functions that Protocol 30 ("Bell") adds to Soroban. Signing keys can live in your app or in [OpenBao](https://openbao.org), a free, self-hosted key service.
 
-> [!WARNING]
-> **Early development.** Nothing here is audited. Use testnet only, and never protect real funds with it.
-
 ## Contents
 
 - [Why Starseal](#why-starseal)
