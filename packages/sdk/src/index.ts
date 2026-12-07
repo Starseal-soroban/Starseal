@@ -20,3 +20,16 @@ export const VERSION = "0.0.0";
  * this array as read-only.
  */
 export const CONTEXT: Uint8Array = new TextEncoder().encode("nido-mldsa-v1");
+
+export {
+  decodeSigData,
+  EncodingError,
+  encodeSigData,
+  KEY_DATA_LENGTH,
+  keyData,
+  levelFromPublicKey,
+  ML_DSA_SIZES,
+  type MlDsaLevel,
+  type MlDsaSizes,
+  type SigData,
+} from "./encoding.js";
