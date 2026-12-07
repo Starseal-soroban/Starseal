@@ -22,6 +22,12 @@ export const VERSION = "0.0.0";
 export const CONTEXT: Uint8Array = new TextEncoder().encode("nido-mldsa-v1");
 
 export {
+  type AuthDigestInput,
+  authDigest,
+  DIGEST_LENGTH,
+  encodeAuthDigestPreimage,
+} from "./digest.js";
+export {
   decodeSigData,
   EncodingError,
   encodeSigData,
