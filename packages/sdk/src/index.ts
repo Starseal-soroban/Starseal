@@ -28,6 +28,6 @@ export {
   type MlDsaSizes,
   type SigData,
 } from "./encoding.js";
-
+export { externalMu, MAX_CONTEXT_LENGTH, MU_LENGTH } from "./mu.js";
 export { assertDigest, type MlDsaSigner } from "./signer.js";
 export { LocalSigner, type LocalSignerOptions, SEED_LENGTH } from "./signers/local.js";
