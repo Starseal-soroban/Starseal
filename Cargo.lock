@@ -1869,6 +1869,8 @@ name = "starseal-mldsa-verifier"
 version = "0.1.0"
 dependencies = [
  "fips204",
+ "hex",
+ "serde_json",
  "soroban-sdk",
 ]
 

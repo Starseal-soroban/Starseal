@@ -1,5 +1,6 @@
 //! Checks the verifier against signatures made with @noble/post-quantum, the
-//! library the TypeScript SDK signs with. Regenerate the vectors with
+//! library the TypeScript SDK signs with, using the exact `sig_data` bytes the
+//! SDK's encoder is tested against. Regenerate the vectors with
 //! `node test-vectors/generate.mjs`.
 
 use serde_json::Value;
@@ -25,16 +26,24 @@ fn noble_signatures_verify_on_the_host() {
         env.cost_estimate().budget().reset_unlimited();
         let client = MlDsaVerifierClient::new(&env, &env.register(MlDsaVerifier, ()));
 
+        let name = v["name"].as_str().unwrap();
         let key_data: BytesN<32> = bytes(&env, v, "key_data").try_into().unwrap();
-        let sig_data = MlDsaSigData {
+        let digest = bytes(&env, v, "digest");
+
+        // The committed sig_data must be exactly what the contract's own type
+        // encodes to, so the TypeScript encoder and the contract agree.
+        let sig_data = bytes(&env, v, "sig_data");
+        let encoded = MlDsaSigData {
             public_key: bytes(&env, v, "public_key"),
             signature: bytes(&env, v, "signature"),
         }
         .to_xdr(&env);
-        let digest = bytes(&env, v, "digest");
+        assert_eq!(
+            sig_data, encoded,
+            "{name}: sig_data differs from MlDsaSigData's XDR"
+        );
 
         let result = client.try_verify(&digest, &key_data, &sig_data);
-        let name = v["name"].as_str().unwrap();
         if v["valid"].as_bool().unwrap() {
             assert_eq!(result, Ok(Ok(true)), "{name} should verify");
         } else {
