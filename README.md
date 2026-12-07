@@ -30,7 +30,7 @@ Starseal lets an [OpenZeppelin smart account](https://docs.openzeppelin.com/stel
 
 A large enough quantum computer could forge today's elliptic-curve signatures, including the Ed25519 keys that guard most Stellar accounts. Stellar's [Quantum Preparedness Plan](https://stellar.org/blog/foundation-news/introducing-the-quantum-preparedness-plan) starts by letting smart contracts verify post-quantum signatures, so contract accounts can opt in to quantum-safe authorization first.
 
-Protocol 30 delivers that step. [CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) adds `verify_sig_ml_dsa_44`, `verify_sig_ml_dsa_65` and `verify_sig_ml_dsa_87` to Soroban. Testnet upgraded on 3 November 2026, and the mainnet vote is on 23 November 2026.
+Protocol 30 delivers that step. [CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md) adds `verify_sig_ml_dsa_44`, `verify_sig_ml_dsa_65` and `verify_sig_ml_dsa_87` to Soroban. Testnet upgraded on 3 November 2026 and mainnet on 23 November 2026.
 
 Starseal builds the pieces around those host functions:
 
@@ -81,8 +81,8 @@ The account recomputes the digest itself, so a signature only authorizes the exa
 | Path | What it is | Status |
 | --- | --- | --- |
 | [`contracts/mldsa-verifier`](contracts/mldsa-verifier) | OpenZeppelin-compatible verifier for ML-DSA-44, -65 and -87, using the host functions | Working, tested |
-| [`test-vectors`](test-vectors) | Signatures made with `@noble/post-quantum`, checked against the host in CI | Working |
-| `packages/sdk` | `@starseal/sdk`: one signer interface with local and OpenBao backends, auth digest and `sig_data` encoding | Planned |
+| [`test-vectors`](test-vectors) | ML-DSA signatures made with `@noble/post-quantum` and OpenZeppelin auth digests made by `stellar-accounts` 0.8.0, checked in CI | Working |
+| [`packages/sdk`](packages/sdk) | `@starseal/sdk`: one signer interface with local and OpenBao backends, auth digest and `sig_data` encoding | Local signer, auth digest, `sig_data` and external μ working; OpenBao next |
 | `packages/cli` | `@starseal/cli`: `starseal keygen`, `key create`, `add-signer`, `sign`, `verify` | Planned |
 | `examples/` | An ML-DSA-only rule; a passkey or Ed25519 signer plus ML-DSA, both required | Planned |
 
@@ -206,13 +206,13 @@ let signer = Signer::External(verifier, key_data.into());
 // Then call your account's add_signer(context_rule_id, signer).
 ```
 
-For OpenZeppelin `stellar-accounts` 0.8.0, the auth digest is `sha256(xdr(AuthDigestPreimage { account, signature_payload, context_rule_ids }))`. Clients built for 0.7.x compute a different digest and can't authorize 0.8.0 accounts. The SDK will build this digest for you.
+For OpenZeppelin `stellar-accounts` 0.8.0, the auth digest is `sha256(xdr(AuthDigestPreimage { account, signature_payload, context_rule_ids }))`. Clients built for 0.7.x compute a different digest and can't authorize 0.8.0 accounts. The SDK's `authDigest` builds it for you.
 
 ## Security model
 
 - **Starseal protects smart-account authorization only.** Network transaction signatures remain Ed25519, and classic G-accounts are unaffected.
 - **No custom cryptography on-chain.** The contract checks lengths, hashes the public key and calls the host. The ML-DSA arithmetic is Stellar Core's.
-- **Established libraries off-chain.** Local keys use `@noble/post-quantum`. The planned OpenBao signer keeps keys inside OpenBao; for it, Starseal will compute the FIPS 204 message digest (μ) itself and cross-check the result against the local signer.
+- **Established libraries off-chain.** Local keys use `@noble/post-quantum`. The planned OpenBao signer keeps keys inside OpenBao; for it, Starseal computes the FIPS 204 message representative (μ) itself with `externalMu`, which tests check against the local signer's signatures.
 - **Domain separation.** Each signature covers the account address, the host payload and the selected context rules, plus the `nido-mldsa-v1` context string.
 - **Use ML-DSA alongside a classical signer.** Requiring both an ML-DSA signature and a passkey or Ed25519 signature in one context rule means a flaw in either scheme alone can't move funds. The examples will show this pattern.
 
@@ -240,7 +240,7 @@ v0.1 (testnet):
 
 - [x] Verifier contract for ML-DSA-44, -65 and -87
 - [x] Cross-implementation test vectors in CI
-- [ ] `@starseal/sdk` with a local signer, auth digest and `sig_data` encoding
+- [x] `@starseal/sdk` with a local signer, auth digest and `sig_data` encoding
 - [ ] OpenBao signer backend
 - [ ] `@starseal/cli`
 - [ ] Examples: ML-DSA-only rule; passkey or Ed25519 plus ML-DSA
